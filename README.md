@@ -77,3 +77,10 @@ The first commit provides the website shell, Monaco editor, problem paste workfl
 - Use independent reference implementations and differential/property-based tests where possible.
 - A finite test suite cannot guarantee every possible edge case.
 - Add rate limiting and abuse monitoring before public launch.
+
+
+## Personal Solution Library
+
+CodeCoach remains free to use without an account. Users can sign in with Google only when they want to save and revisit their Java solutions. Each save creates a separate attempt.
+
+See [Solution Library setup](docs/solution-library-setup.md) for Supabase Google OAuth, Cloudflare D1 migration, Worker bindings, and GitHub Pages build variables.
