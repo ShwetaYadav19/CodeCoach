@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Editor from '@monaco-editor/react';
+import SolutionLibrary from './SolutionLibrary';
 import {
   AlertTriangle, CheckCircle2, Code2, FlaskConical, Play,
   ShieldCheck, WandSparkles, XCircle,
@@ -259,7 +260,7 @@ export default function App() {
             <p>Paste a problem. Write your solution. Find the edge cases.</p>
           </div>
         </div>
-        <span className="pill"><ShieldCheck size={14} /> No account required</span>
+        <div className="header-actions"><span className="pill"><ShieldCheck size={14} /> Free public practice</span><SolutionLibrary apiBase={API} code={code} problemTitle={problem?.title ?? ""} statement={statement} onLoadCode={setCode} /></div>
       </header>
 
       <section className="intro">
@@ -394,7 +395,7 @@ export default function App() {
           </div>
         )}
       </section>
-      <footer>CodeCoach · Public practice tool · Submitted solutions are not saved to this repository.</footer>
+      <footer>CodeCoach · Free public practice · Sign in to save and revisit your solutions.</footer>
     </main>
   );
 }
