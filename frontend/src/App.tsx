@@ -260,7 +260,7 @@ export default function App() {
             <p>Paste a problem. Write your solution. Find the edge cases.</p>
           </div>
         </div>
-        <div className="header-actions"><span className="pill"><ShieldCheck size={14} /> Free public practice</span><SolutionLibrary apiBase={API} code={code} problemTitle={problem?.title ?? ""} statement={statement} onLoadCode={setCode} /></div>
+        <div className="header-actions"><span className="pill"><ShieldCheck size={14} /> Free public practice</span><SolutionLibrary apiBase={API} code={code} problemTitle={problem && problem !== provisional ? problem.title : ""} statement={statement} onLoadCode={setCode} /></div>
       </header>
 
       <section className="intro">
