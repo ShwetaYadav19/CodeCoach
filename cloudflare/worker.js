@@ -410,7 +410,8 @@ async function handleSolutions(request, env) {
   }
   return json({ error: "Method not allowed." }, 405);
 }
-\nexport default {
+
+export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: corsHeaders });
