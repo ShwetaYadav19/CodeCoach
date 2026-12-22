@@ -5,7 +5,7 @@ The public practice flow remains available without signing in. Google sign-in is
 ## 1. Create Supabase project and enable Google
 
 1. Create a project at https://supabase.com/dashboard.
-2. In Authentication → Providers, enable Google and configure the Google OAuth client ID and secret.
+2. In Authentication → Providers, enable Google and configure the Google OAuth client ID and secret.\n3. In the Google Cloud OAuth client, add the Supabase callback URL shown in the Supabase Google provider settings as an authorized redirect URI.\n4. In Authentication → URL Configuration, set the Site URL to your GitHub Pages URL.
 3. In Authentication → URL Configuration, add the deployed GitHub Pages URL to the allowed redirect URLs (for example, https://shwetayadav19.github.io/CodeCoach/).
 4. Copy the Project URL and anon/public key from Project Settings → API.
 
