@@ -6,7 +6,7 @@ const MAX_TESTS = 12;
 const corsHeaders = {
   "Access-Control-Allow-Origin": "https://shwetayadav19.github.io",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization",
 };
 
 function json(data, status = 200) {
@@ -354,6 +354,63 @@ async function executeCode(body, env) {
   });
 }
 
+
+async function authenticateUser(request, env) {
+  const authorization = request.headers.get("Authorization") || "";
+  const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
+  if (!token) return { error: "Sign in is required.", status: 401 };
+  if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
+    return { error: "Supabase authentication is not configured on the Worker.", status: 503 };
+  }
+  const supabaseBaseUrl = env.SUPABASE_URL.endsWith("/") ? env.SUPABASE_URL.slice(0, -1) : env.SUPABASE_URL;
+  const response = await fetch(supabaseBaseUrl + "/auth/v1/user", {
+    headers: { "apikey": env.SUPABASE_ANON_KEY, "Authorization": "Bearer " + token },
+  });
+  if (!response.ok) return { error: "Your session is invalid or expired. Please sign in again.", status: 401 };
+  const user = await response.json();
+  if (!user || typeof user.id !== "string") return { error: "Unable to verify your account.", status: 401 };
+  return { user };
+}
+
+async function handleSolutions(request, env) {
+  if (!env.DB) return json({ error: "Cloudflare D1 binding DB is not configured." }, 503);
+  const auth = await authenticateUser(request, env);
+  if (auth.error) return json({ error: auth.error }, auth.status);
+
+  if (request.method === "GET") {
+    const result = await env.DB.prepare(
+      "SELECT id, problem_title, code, notes, status, created_at FROM solutions WHERE owner_id = ? ORDER BY created_at DESC LIMIT 200"
+    ).bind(auth.user.id).all();
+    return json({ solutions: result.results || [] });
+  }
+
+  if (request.method === "POST") {
+    let body;
+    try { body = await request.json(); } catch { return json({ error: "Request body must be valid JSON." }, 400); }
+    if (typeof body.problemTitle !== "string" || !body.problemTitle.trim() ||
+        typeof body.code !== "string" || !body.code.trim()) {
+      return json({ error: "Problem title and solution code are required." }, 400);
+    }
+    if (body.code.length > MAX_CODE_LENGTH || (typeof body.statement === "string" && body.statement.length > MAX_STATEMENT_LENGTH)) {
+      return json({ error: "Solution or problem statement is too large." }, 413);
+    }
+    const id = crypto.randomUUID();
+    await env.DB.prepare(
+      "INSERT INTO solutions (id, owner_id, problem_title, problem_statement, code, notes, status) VALUES (?, ?, ?, ?, ?, ?, ?)"
+    ).bind(
+      id,
+      auth.user.id,
+      body.problemTitle.trim().slice(0, 300),
+      typeof body.statement === "string" ? body.statement : "",
+      body.code,
+      typeof body.notes === "string" ? body.notes.slice(0, 10000) : "",
+      typeof body.status === "string" ? body.status.slice(0, 40) : "saved"
+    ).run();
+    return json({ saved: true, id }, 201);
+  }
+  return json({ error: "Method not allowed." }, 405);
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") {
@@ -369,6 +426,12 @@ export default {
         openaiConfigured: Boolean(env.OPENAI_API_KEY),
         compilerConfigured: Boolean(env.ONLINECOMPILER_API_KEY),
       });
+    }
+
+    if (url.pathname === "/api/solutions") {
+      if (request.method !== "GET" && request.method !== "POST") return json({ error: "Method not allowed." }, 405);
+      try { return await handleSolutions(request, env); }
+      catch (error) { return json({ error: error instanceof Error ? error.message : "Solution storage failed." }, 500); }
     }
 
     if (request.method !== "POST") {
