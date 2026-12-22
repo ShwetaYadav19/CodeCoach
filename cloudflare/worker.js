@@ -426,6 +426,12 @@ async function handleSolutions(request, env) {
       });
     }
 
+    if (url.pathname === "/api/solutions") {
+      if (request.method !== "GET" && request.method !== "POST") return json({ error: "Method not allowed." }, 405);
+      try { return await handleSolutions(request, env); }
+      catch (error) { return json({ error: error instanceof Error ? error.message : "Solution storage failed." }, 500); }
+    }
+
     if (request.method !== "POST") {
       return json({ error: "Method not allowed." }, 405);
     }
