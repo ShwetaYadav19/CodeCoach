@@ -362,7 +362,7 @@ async function authenticateUser(request, env) {
   if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
     return { error: "Supabase authentication is not configured on the Worker.", status: 503 };
   }
-  const response = await fetch(env.SUPABASE_URL.replace(/\\/$/, "") + "/auth/v1/user", {
+  const supabaseBaseUrl = env.SUPABASE_URL.endsWith("/") ? env.SUPABASE_URL.slice(0, -1) : env.SUPABASE_URL;\n  const response = await fetch(supabaseBaseUrl + "/auth/v1/user", {
     headers: { "apikey": env.SUPABASE_ANON_KEY, "Authorization": "Bearer " + token },
   });
   if (!response.ok) return { error: "Your session is invalid or expired. Please sign in again.", status: 401 };
